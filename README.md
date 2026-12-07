@@ -9,7 +9,7 @@ Turn a Nessus, Qualys or CSV vulnerability export into a ranked, explainable rem
 [**Live demo →**](https://ganeshredd.github.io/vuln-triage/) &nbsp;·&nbsp; [How it ranks](#how-it-ranks) &nbsp;·&nbsp; [CLI](#command-line) &nbsp;·&nbsp; [Formats](#supported-inputs)
 
 ![tests](https://github.com/Ganeshredd/vuln-triage/actions/workflows/ci.yml/badge.svg)
-![python](https://img.shields.io/badge/python-3.9%2B-8b5cf6)
+![python](https://img.shields.io/badge/python-3.10%2B-8b5cf6)
 ![deps](https://img.shields.io/badge/dependencies-none-10b981)
 ![license](https://img.shields.io/badge/license-MIT-0ea5e9)
 
@@ -116,7 +116,7 @@ pip install -e ".[test]"
 pytest -q
 ```
 
-CI runs the tests on Python 3.9 and 3.12. A scheduled workflow refreshes `data/kev.json` every day.
+CI runs the tests on Python 3.10 and 3.13. A scheduled workflow refreshes `data/kev.json` every day.
 
 ## Limitations
 
