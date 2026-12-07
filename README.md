@@ -6,14 +6,14 @@
 
 Turn a Nessus, Qualys or CSV vulnerability export into a ranked, explainable remediation queue,<br>using CISA KEV, FIRST EPSS and CVSS together.
 
-[**Live demo →**](https://ganeshredd.github.io/vuln-triage/) &nbsp;·&nbsp; [How it ranks](#how-it-ranks) &nbsp;·&nbsp; [CLI](#command-line) &nbsp;·&nbsp; [Formats](#supported-inputs)
+[**Live dashboard →**](https://ganeshredd.github.io/vuln-triage/) &nbsp;·&nbsp; [How it ranks](#how-it-ranks) &nbsp;·&nbsp; [CLI](#command-line) &nbsp;·&nbsp; [Formats](#supported-inputs)
 
 ![tests](https://github.com/Ganeshredd/vuln-triage/actions/workflows/ci.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.10%2B-8b5cf6)
 ![deps](https://img.shields.io/badge/dependencies-none-10b981)
 ![license](https://img.shields.io/badge/license-MIT-0ea5e9)
 
-<img src="docs/screenshot.png" alt="vuln-triage ranking a sample scan: 14 unique vulnerabilities, 8 known exploited" width="900">
+<img src="docs/screenshot.png" alt="vuln-triage dashboard for a sample scan: 14 unique vulnerabilities, 8 known exploited, priority mix, severity heatmap, CVSS vs EPSS scatter and riskiest hosts" width="900">
 
 </div>
 
@@ -49,12 +49,22 @@ Inside a band, items sort by known ransomware use, then KEV due date, EPSS, CVSS
 
 ## Web app
 
-Open the **[live demo](https://ganeshredd.github.io/vuln-triage/)**, then drop in your exports or click **Try the sample scan**.
+Open the **[live dashboard](https://ganeshredd.github.io/vuln-triage/)**, then drop in your exports or click **Explore the sample scan**.
+
+| Panel | What it shows |
+|---|---|
+| **KPIs** | Unique vulnerabilities (after de-duplication), affected hosts, known-exploited count, likely-exploited count (EPSS ≥ 0.10) and the fix-now total |
+| **Priority mix** | How the queue splits across the four bands. Click a band to filter. |
+| **Scanner severity vs. priority** | A heatmap of where the scanner's own severity and the exploit-aware priority disagree |
+| **Severity vs. likelihood** | A CVSS × EPSS scatter plot with KEV items as diamonds and the decision thresholds drawn in |
+| **Riskiest hosts** | Stacked bars per host. Click one to filter the queue to that asset. |
+| **Remediation queue** | Searchable and filterable. Expand any row for the reasons, affected hosts, ports and fix. |
+| **Hosts** | Every asset with its count per band, KEV exposure and worst CVSS |
 
 - Your files are parsed in the browser and **never uploaded**.
 - The KEV catalog is read live from CISA's official [`cisagov/kev-data`](https://github.com/cisagov/kev-data) repository, with a bundled snapshot as fallback.
 - EPSS lookups send **only CVE IDs** to FIRST's public API, and you can switch them off.
-- Filter by band, show KEV only, search by CVE, title or host, and expand any row to see why it was ranked there and how to fix it.
+- Light and dark themes are included. Exports: a Markdown report, CSV or JSON.
 
 ## Command line
 
@@ -106,7 +116,7 @@ vulntriage/   parsers.py · enrich.py (KEV + EPSS) · scoring.py · report.py ·
 tests/        pytest suite (parsers, bands, ordering, reports, CLI exit codes)
 samples/      synthetic Nessus and Qualys exports (made-up hosts, real CVE IDs and CVSS scores)
 data/kev.json bundled KEV snapshot, refreshed daily by a GitHub Action
-index.html · app.js   the web app, served by GitHub Pages
+index.html · app.js · dashboard.css   the web dashboard, served by GitHub Pages
 ```
 
 ## Development
