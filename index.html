@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vuln-triage · rank scanner findings by real-world exploitation</title>
+<meta name="description" content="Drop in a Nessus, Qualys or CSV export and get a remediation queue ranked by CISA KEV, FIRST EPSS and CVSS. Runs in your browser.">
+<meta name="theme-color" content="#fbf7f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f1d2b'/%3E%3Crect x='14' y='16' width='36' height='7' rx='3.5' fill='%23ff8fa3'/%3E%3Crect x='14' y='29' width='26' height='7' rx='3.5' fill='%23ffc56b'/%3E%3Crect x='14' y='42' width='16' height='7' rx='3.5' fill='%2380d8b4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf7f0;--paper2:#f4eee3;--ink:#1f1d2b;--mute:#5d5a6e;--line:#e6dfd2;--card:#fff;
+  --p1:#ff8fa3;--p1d:#b4233f;--p2:#ffc56b;--p2d:#9a5a00;--p3:#9fd3ff;--p3d:#1f6aa8;--p4:#d9d4e8;--p4d:#5d5a6e;--mint:#b6efd6;--lav:#c9b8ff;--lavd:#7c5ce0;
+  --sans:"Bricolage Grotesque",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(rgba(31,29,43,.09) 1px,transparent 1px);background-size:22px 22px;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:var(--lavd)}
+:focus-visible{outline:3px solid var(--lavd);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:13px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.brand i{display:grid;gap:3px;width:30px;padding:6px;border-radius:9px;background:var(--ink)}
+.brand i b{height:4px;border-radius:3px;background:var(--p1)}.brand i b:nth-child(2){width:72%;background:var(--p2)}.brand i b:nth-child(3){width:44%;background:var(--mint)}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{font-weight:600;font-size:14.5px;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff}
+.top nav a:hover{border-color:var(--ink)}
+.hero{padding:40px 0 34px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,74px);line-height:1;letter-spacing:-.04em;margin:14px 0 18px;font-weight:800;text-wrap:balance}
+.hero h1 em{font:400 1.05em/1 var(--serif);font-style:italic;color:var(--lavd)}
+.tag{display:inline-flex;gap:8px;align-items:center;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.tag b{width:8px;height:8px;border-radius:50%;background:#138a5e}
+.lede{font-size:19px;color:var(--mute);max-width:34em;margin:0}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:10px;min-height:280px;padding:28px;border-radius:28px;background:#fff;border:2px dashed #cfc6b6;transition:.25s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--lavd);background:#f7f3ff;transform:translateY(-2px)}
+.drop .ico{width:64px;height:64px;border-radius:20px;background:var(--lav);display:grid;place-items:center}
+.drop strong{font-size:21px;letter-spacing:-.01em}
+.drop p{margin:0;color:var(--mute);font-size:14.5px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.samples{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+.btn{font:600 14.5px var(--sans);padding:10px 16px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;transition:.2s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--lav)}.btn.dark:hover{box-shadow:5px 5px 0 var(--lav)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.opts label{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--lavd);width:16px;height:16px}
+.status{margin-top:14px;font:500 13px var(--mono);color:var(--mute);min-height:20px}
+.err{color:var(--p1d)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 30px}
+.how div{border-radius:20px;padding:16px 18px;border:1.5px solid rgba(31,29,43,.08)}
+.how b{display:block;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.how p{margin:0;font-size:14.5px}
+.how div:nth-child(1){background:var(--p1)}.how div:nth-child(2){background:var(--p2)}.how div:nth-child(3){background:var(--p3)}.how div:nth-child(4){background:var(--p4)}
+#empty{text-align:center;color:var(--mute);padding:20px 0 60px}
+#results{padding-bottom:60px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.stat b{display:block;font-size:40px;line-height:1;letter-spacing:-.03em}
+.stat span{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.stat.hot{background:var(--p1);border-color:transparent}
+.bar{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:16px 0 10px;border:1.5px solid var(--ink)}
+.bar span{display:grid;place-items:center;font:600 13px var(--mono);min-width:26px;transition:flex .6s}
+.bar .b1{background:var(--p1)}.bar .b2{background:var(--p2)}.bar .b3{background:var(--p3)}.bar .b4{background:var(--p4)}
+.insight{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:14px 18px;box-shadow:4px 4px 0 var(--lav);margin:16px 0 22px}
+.insight .u,.insight .o{padding:1px 5px;border-radius:6px;background:var(--p1);-webkit-box-decoration-break:clone;box-decoration-break:clone}.insight .o{background:var(--p3)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:600 13.5px var(--sans);padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.chips button b{font-family:var(--mono);font-size:12px;opacity:.7;margin-left:3px}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.chips .c1.on{background:var(--p1);color:var(--ink)}.chips .c2.on{background:var(--p2);color:var(--ink)}.chips .c3.on{background:var(--p3);color:var(--ink)}.chips .c4.on{background:var(--p4);color:var(--ink)}
+.right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.right input[type=search]{font:15px var(--sans);padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;width:230px}
+.tablebox{background:#fff;border:1.5px solid var(--line);border-radius:22px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mute);padding:12px 14px;border-bottom:1.5px solid var(--line);background:var(--paper2);position:sticky;top:0}
+td{padding:12px 14px;border-bottom:1px solid #f0ebe1;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.row{cursor:pointer;transition:background .15s}
+tr.row:hover,tr.row.open{background:#faf7ff}
+.pri{display:inline-block;font:600 12.5px var(--mono);padding:4px 9px;border-radius:8px}
+.pri.c1{background:var(--p1)}.pri.c2{background:var(--p2)}.pri.c3{background:var(--p3)}.pri.c4{background:var(--p4)}
+td.id{font:500 13px var(--mono);white-space:nowrap}td.id a{color:var(--ink);text-decoration-color:var(--lav);text-underline-offset:3px}
+td.t{font-weight:600}
+.kev,.rw{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;vertical-align:2px}
+.kev{background:var(--ink);color:#fff}.rw{background:var(--p1);color:var(--p1d)}
+.cv{font:600 13px var(--mono);padding:3px 8px;border-radius:7px;background:var(--p4)}
+.cv.critical{background:var(--p1)}.cv.high{background:var(--p2)}.cv.medium{background:var(--p3)}
+.ep{position:relative;display:inline-block;width:66px;font:600 13px var(--mono);text-align:right;padding:3px 6px;border-radius:7px;background:#f1edf9;overflow:hidden}
+.ep i{position:absolute;left:0;top:0;bottom:0;background:var(--lav);z-index:0}.ep{z-index:0}.ep::after{content:""}
+.ep{isolation:isolate}.ep i{z-index:-1}
+tr.detail td{background:#faf7ff;padding:0 14px 16px}
+.d{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:20px;padding:6px 4px 0}
+.d h4{margin:8px 0 6px;font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.d ul{margin:0;padding-left:18px}.d li{margin:3px 0}.d p{margin:0 0 6px}
+.due{font-size:14px}
+.none{text-align:center;color:var(--mute);padding:30px}
+.exports{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.exports span{color:var(--mute);font-size:14px;margin-right:4px}
+.count{font:500 12.5px var(--mono);color:var(--mute)}
+footer{border-top:1.5px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+footer a{color:var(--ink);font-weight:600}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.d{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.right input[type=search]{width:100%}.right{width:100%}.top nav a:not(:last-child){display:none}}
+@media(max-width:640px){
+  table{min-width:0}thead{display:none}
+  tr.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:8px 10px;padding:14px;border-bottom:1px solid #f0ebe1}
+  tr.row td{padding:0;border:0}
+  tr.row td.t{grid-column:1/-1;order:9;font-size:15px}
+  tr.row td.n:last-child::after{content:" hosts";font:500 11px var(--mono);color:var(--mute)}
+  tr.detail,tr.detail td{display:block}tr.detail[hidden]{display:none}
+  .exports .count{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><i><b></b><b></b><b></b></i>vuln-triage</a>
+  <nav><a href="#how">How it ranks</a><a href="https://github.com/Ganeshredd/vuln-triage">GitHub ↗</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="tag"><b></b>Runs in your browser · files never uploaded</span>
+    <h1>Fix what attackers <em>actually</em> exploit first.</h1>
+    <p class="lede">Drop in a Nessus, Qualys or generic CSV export. vuln-triage de-duplicates it, checks every CVE against the CISA KEV catalog and FIRST EPSS, and hands back a remediation queue that explains itself.</p>
+  </div>
+  <div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".csv,text/csv" multiple aria-label="Choose scanner CSV files">
+      <span class="ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1f1d2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+      <strong>Drop scanner exports here</strong>
+      <p>or click to choose · Nessus CSV, Qualys CSV, or any CSV with host + CVE columns</p>
+      <span class="samples">
+        <button type="button" class="btn dark" data-sample="nessus_sample.csv,qualys_sample.csv">Try the sample scan</button>
+      </span>
+    </label>
+    <div class="opts">
+      <label><input type="checkbox" id="useEpss" checked> Look up EPSS (sends CVE IDs only to FIRST)</label>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="how">
+    <div><b>P1 · Fix now</b><p>In CISA's Known Exploited Vulnerabilities catalog.</p></div>
+    <div><b>P2 · This sprint</b><p>EPSS ≥ 0.10, or CVSS ≥ 9.0.</p></div>
+    <div><b>P3 · Plan</b><p>CVSS ≥ 7.0, or EPSS ≥ 0.01.</p></div>
+    <div><b>P4 · Routine</b><p>Everything else. Still tracked.</p></div>
+  </div>
+  <p class="mono" style="color:var(--mute);margin:-14px 0 30px"><span id="kevNote">loading KEV…</span> · <span id="epssNote">EPSS on demand</span></p>
+</section>
+
+<p id="empty">Your ranked queue will appear here.</p>
+
+<section id="results" hidden>
+  <div class="stats">
+    <div class="stat"><b id="s-vulns">0</b><span>unique vulns</span></div>
+    <div class="stat"><b id="s-hosts">0</b><span>hosts</span></div>
+    <div class="stat"><b id="s-kev">0</b><span>known exploited</span></div>
+    <div class="stat hot"><b id="s-p1">0</b><span>fix now</span></div>
+  </div>
+  <div class="bar" id="bar" aria-label="Findings by priority"></div>
+  <div class="insight" id="insight"></div>
+  <div class="tools">
+    <div class="chips" id="bandChips"></div>
+    <div class="right">
+      <label class="opts" style="margin:0"><input type="checkbox" id="kevOnly"> KEV only</label>
+      <input type="search" id="q" placeholder="Search CVE, title or host" aria-label="Search findings">
+    </div>
+  </div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Priority</th><th>Vulnerability</th><th>Title</th><th class="n">CVSS</th><th class="n">EPSS</th><th class="n">Hosts</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="exports"><span class="count" id="count"></span><span style="flex:1"></span><span>Export</span>
+    <button class="btn" id="exMd">Markdown report</button><button class="btn" id="exCsv">CSV</button><button class="btn" id="exJson">JSON</button></div>
+</section>
+
+<footer>
+  <span>Built by <a href="https://ganeshredd.github.io/ganesh_portfolio/">Ganesh Reddy</a> · same rules as the Python CLI in the repo · sample data is synthetic</span>
+  <span>Data: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a> · <a href="https://www.first.org/epss/">FIRST EPSS</a></span>
+</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

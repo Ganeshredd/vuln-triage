@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vuln-triage"
+version = "1.0.0"
+description = "Rank vulnerability scanner findings by real-world exploitation: CISA KEV + FIRST EPSS + CVSS."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Venkataganesh Reddy Annapureddy"}]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+vuln-triage = "vulntriage.cli:main"
+
+[tool.setuptools]
+packages = ["vulntriage"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
