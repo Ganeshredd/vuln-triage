@@ -1,0 +1,13 @@
+"Scan Results","Sample Org"
+"Launch Date","12/01/2026 02:00"
+
+"IP","DNS","NetBIOS","OS","QID","Title","Type","Severity","Port","Protocol","CVE ID","CVSS3.1 Base","Solution"
+"10.30.0.15","srv-15.corp.example","","Linux","730297","Apache Log4j < 2.15.0 Remote Code Execution","Vuln","5","8080","tcp","CVE-2021-44228","10.0","Upgrade Apache Log4j to 2.17.1 or later."
+"10.30.0.15","srv-15.corp.example","","Linux","376930","curl 7.69.0 < 8.4.0 SOCKS5 Heap Buffer Overflow","Vuln","5","0","tcp","CVE-2023-38545","9.8","Upgrade curl/libcurl to 8.4.0 or later."
+"10.30.0.15","","","","45038","Host Scan Time","Ig","1","","","","",""
+"10.30.0.16","srv-16.corp.example","","Linux","376480","OpenSSL 1.1.1 < 1.1.1n Infinite Loop in BN_mod_sqrt()","Vuln","4","443","tcp","CVE-2022-0778","7.5","Upgrade OpenSSL to 1.1.1n or later."
+"10.30.0.16","srv-16.corp.example","","Linux","38913","SSH Terrapin Prefix Truncation Weakness","Vuln","3","22","tcp","CVE-2023-48795","5.9","Upgrade SSH and disable chacha20-poly1305 and *-etm MACs where needed."
+"10.30.0.16","","","","45038","Host Scan Time","Ig","1","","","","",""
+"10.30.0.30","srv-30.corp.example","","Windows Server 2012 R2","91345","MS17-010: Security Update for Microsoft Windows SMB Server (ETERNALBLUE)","Vuln","4","445","tcp","CVE-2017-0144","8.1","Apply MS17-010 and disable SMBv1."
+"10.30.0.30","srv-30.corp.example","","Windows Server 2012 R2","91534","Microsoft RDP RCE (BlueKeep) (uncredentialed check)","Vuln","5","3389","tcp","CVE-2019-0708","9.8","Apply the May 2019 Microsoft security update or disable RDP."
+"10.30.0.30","","","","45038","Host Scan Time","Ig","1","","","","",""
