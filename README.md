@@ -134,6 +134,12 @@ CI runs the tests on Python 3.10 and 3.13. A scheduled workflow refreshes `data/
 - Findings without a CVE (configuration issues such as weak ciphers or unsigned SMB) can only be ranked by CVSS.
 - The sample data is synthetic. Do not treat it as a real organisation's scan.
 
+## Feedback and related tools
+
+Found an issue or have an improvement idea? Open a [GitHub issue](https://github.com/Ganeshredd/vuln-triage/issues). If this tool is useful, a star helps other practitioners discover it.
+
+Related: [phish-header-analyzer](https://github.com/Ganeshredd/phish-header-analyzer) — offline email-header triage.
+
 ## License
 
-MIT © Venkataganesh Reddy Annapureddy · [Portfolio](https://ganeshredd.github.io/ganesh_portfolio/) · [LinkedIn](https://www.linkedin.com/in/ganesh-reddy34/)
+MIT © Venkataganesh Reddy Annapureddy · [Portfolio](https://ganeshredd.github.io/) · [LinkedIn](https://www.linkedin.com/in/ganesh-reddy34/)
